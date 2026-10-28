@@ -53,7 +53,7 @@ The base `php:8.2-apache` image ships with development-style `php.ini` (`display
 ### 5. Missing external dependency: gene-ID resolution API
 `geneInfo.php` (via `extractGeneIDsAndSymbols.R`) crashed with "cannot open the connection to `https://localhost/geneid/rest/...`". Traced to `$domainName = $_SERVER['SERVER_NAME'];` in **7 files** (`nav.php`, `mgSummary.php`, `studies.php`, `metabolites.php`, `geneInfo.php`, `reactions.php`, `summary.php`) — this value is used to build a call to a **separate REST API that only exists at `bdcw.org/geneid/...`**, not part of this repository. On production, `SERVER_NAME` correctly resolves to `bdcw.org`; locally it was `localhost`, which has no such service.
 
-Confirmed the container has outbound internet access and that `https://bdcw.org/geneid/rest/...` returns correct real data. With user confirmation, hardcoded `$domainName = "bdcw.org";` in all 7 files (each with an explanatory inline comment). Two *other* `SERVER_NAME` usages (`mgSummary.php:117`, `footer.php:25`) were deliberately left untouched — those build self-referencing "Home" links and must keep pointing at the local host.
+Confirmed the container has outbound internet access and that `https://bdcw.org/geneid/rest/...` returns correct real data. With user confirmation, hardcoded `$domainName = "sc-cfdeweb.sdsc.edu";` in all 7 files (each with an explanatory inline comment). Two *other* `SERVER_NAME` usages (`mgSummary.php:117`, `footer.php:25`) were deliberately left untouched — those build self-referencing "Home" links and must keep pointing at the local host.
 
 ### 6. `extractGeneInfoTable.R`: two independent, unrelated crashes
 Fixing step 5 exposed that the *next* stage of the gene-info pipeline was separately broken two different ways:
